@@ -1,0 +1,4 @@
+interface:
+  display_name: "无线通信与感知论文写作"
+  short_description: "围绕一个可检验的主张，组织通信与感知论文的叙事、推导、图表和实验"
+  default_prompt: "请用 $wireless-paper-craft 审阅我的研究材料，先凝练主线和科学问题，再把贡献、公式、图表和实验一一对齐，按目标刊会完成我指定的部分。"

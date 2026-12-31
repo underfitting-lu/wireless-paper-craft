@@ -1,0 +1,115 @@
+% Two reusable vector figures, one per PDF page. Each tikzpicture can be inserted in a figure.
+\documentclass[tikz,border=2pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\definecolor{n}{HTML}{124681}
+\definecolor{b}{HTML}{0071BD}
+\definecolor{r}{HTML}{D72220}
+\newcommand{\figtype}{\fontsize{8.6}{9.2}\selectfont}
+\ifdefined\XeTeXversion
+\begingroup\suppressfontnotfounderror=1
+\font\checkfont="TimesNewRomanPSMT" at 8pt
+\ifx\checkfont\nullfont\else
+\gdef\figtype{\fontsize{8.6}{9.2}\selectfont\font\bodyfont="TimesNewRomanPSMT" at 8.6pt\bodyfont}
+\fi\endgroup
+\fi
+\tikzset{wire/.style={x=1bp,y=1bp,>=stealth,line width=.65pt,every node/.style={inner sep=1.3pt,font=\figtype}}}
+\begin{document}
+% Single-column scene and geometric explanation. Angle measured from array broadside.
+\begin{tikzpicture}[wire]
+\draw (122,-10)--(122,91);
+\node at (13,86){BS};
+\draw (9,21) rectangle (18,76);
+\foreach \y in {26,37,60,71} \fill (13.5,\y) circle (1.65pt);
+\node at (13.5,51){$\vdots$};
+\draw[|<->|] (4,22)--node[left] {$M$} (4,75);
+\coordinate (A) at (18,48);
+\draw[densely dashed] (A)--(107,48);
+\draw[b,->,thick] (A)--node[above,sloped] {Probe} (96,82);
+\draw[b,->,dashed] (97,78)--(19,44);
+\draw[b] (100,82) circle (3pt);
+\fill[b] (100,82) circle (1pt);
+\node[b] at (94,92) {Target};
+\draw (42,48) arc[start angle=0,end angle=23.55,radius=24bp];
+\node at (49,54){$\theta$};
+\draw[r,->,thick] (A)--node[below,sloped]{Data} (95,24);
+\draw[r] (98,17) rectangle (105,30);
+\fill[r] (101.5,19.5) circle (.8pt);
+\node[r,above] at (101,30){User};
+\draw[b] (9,-4) rectangle (55,10);
+\draw[r] (55,-4) rectangle (110,10);
+\node[b] at (32,3) {$\eta P$};
+\node[r] at (82,3) {$(1-\eta)P$};
+% Geometry of two adjacent array elements. Projection of their separation onto the ray.
+\coordinate (O) at (153,9);
+\coordinate (U) at (153,64);
+\coordinate (F) at (176.816,22.75);
+\draw[thin] (153,3)--(153,74);
+\fill (O) circle (1.7pt);\fill (U) circle (1.7pt);
+\node[above left] at (U) {$m+1$};
+\node[below left] at (O) {$m$};
+\draw[|<->|] (141,9)--node[left]{$d$} (141,64);
+\draw[dashed] (O)--(242,9);
+\draw[b,->] (U)--(203,92.868);
+\draw[b,->] (O)--(242,60.384);
+\draw[b,very thick] (O)--(F);
+\draw[dashed] (U)--(F);
+\draw (174.816,26.214)--(178.28,28.214)--(180.28,24.75);
+\draw (191,9) arc[start angle=0,end angle=30,radius=38bp];
+\node at (202,21){$\theta$};
+\draw[b,->] (179,49)--(168,19);
+\node[b,right] at (175,54){$d\sin\theta$};
+\node at (192,-6){$\Delta\phi=2\pi d\sin\theta/\lambda$};
+\node at (58,-20){(a) Shared transmit power};
+\node at (188,-20){(b) Path difference};
+\end{tikzpicture}
+% Double-column pipeline. Left to right, then expose the decision and the output.
+\begin{tikzpicture}[wire]
+\foreach \x/\y in {0/0,4/-4,8/-8}{
+ \draw[fill=white] (\x,30+\y) rectangle (25+\x,64+\y);
+}
+\node at (20.5,45){$\alpha,\beta$};
+\node at (20.5,34){$\gamma_s,\!\gamma_c$};
+\node at (16,74){Inputs};
+\draw[->] (33,39)--(40,39);
+\draw[rounded corners=2pt] (40,4) rectangle (180,82);
+\foreach \x/\title in {64/Quantiles,110/I. Test,156/II. Split}
+ \node at (\x,73){\title};
+\draw (47,29) rectangle (81,60);
+\draw (47,44.5)--(81,44.5);
+\node at (64,52){$Q^{-1}(\alpha)$};
+\node at (64,36){$Q^{-1}(\beta)$};
+\draw[->] (81,44)--(93,44);
+\draw[n] (110,61)--(128,44)--(110,27)--(92,44)--cycle;
+\node[n] at (110,44){$\gamma_s\!\geq c$};
+\draw[n,->] (128,44)--(140,44);
+\draw (140,29) rectangle (172,60);
+\node at (156,52){$\eta^\star$};
+\node at (156,36){$R(\eta^\star)$};
+\draw[n,->] (110,27)--(110,20);
+\node[n] at (110,13){If infeasible, stop};
+\draw[n,->] (118.5,53)--(130,64)--(130,88)--(216,88)--(216,80);
+\node at (216,73){Threshold};
+\node at (216,54){$c=(u-v)^2$};
+\node at (216,32){$u=Q^{-1}(\alpha)$};
+\node at (216,16){$v=Q^{-1}(\beta)$};
+\draw[n,->] (242,54)--(254,54);
+\draw (254,12) rectangle (347,77);
+\foreach \y in {55,33}\draw (254,\y)--(347,\y);
+\draw (295,12)--(295,77);
+\node at (274,66){Test}; \node at (321,66){Decision};
+\node at (274,44){$\gamma_s<c$}; \node at (321,44){Infeasible};
+\node[n] at (274,22){$\gamma_s\geq c$}; \node[n] at (321,22){$\eta^\star=c/\gamma_s$};
+\draw[n,->] (347,22)--(357,22)--(357,61)--(366,61);
+\node at (438,77){Minimum sensing share};
+\draw (367,54) rectangle (509,68);
+\draw[n] (367,54) rectangle (425,68);
+\node[n] at (396,61){$\eta^\star$};\node at (467,61){$1-\eta^\star$};
+\draw[->] (467,54)--(467,40);
+\node at (438,32){$R(\eta^\star)=\log_2(1+(1-\eta^\star)\gamma_c)$};
+\node[n] at (438,12){$\gamma_s\uparrow \ \Longrightarrow\ \eta^\star\downarrow \ \Longrightarrow\ R(\eta^\star)\uparrow$};
+\node at (90,-7){(a) Computation and stopping rule};
+\node at (269,-7){(b) Feasibility and allocation};
+\node at (438,-7){(c) Communication rate};
+\end{tikzpicture}
+\end{document}

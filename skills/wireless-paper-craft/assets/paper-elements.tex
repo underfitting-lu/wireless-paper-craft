@@ -1,0 +1,122 @@
+% Self-contained IEEE-style teaching example. Generate analytical.pdf first.
+% Compile in a copy of this folder. See references/transfer.md.
+\documentclass[10pt,journal]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,booktabs,graphicx,tikz}
+\definecolor{wireblue}{HTML}{173F6A}
+\definecolor{wireteal}{HTML}{137C78}
+\definecolor{wireink}{HTML}{343D46}
+\newcommand{\chartfont}{\rmfamily}
+\ifdefined\XeTeXversion
+  \begingroup\suppressfontnotfounderror=1
+  \font\trialfont="TimesNewRomanPSMT" at 8pt
+  \ifx\trialfont\nullfont\else
+    \gdef\chartfont{\font\diagramfont="TimesNewRomanPSMT" at 8.5pt\diagramfont}
+  \fi\endgroup
+\fi
+\newcommand{\Best}[1]{\textbf{#1}}
+\newcommand{\Second}[1]{\underline{#1}}
+\newcommand{\Up}{\ensuremath{\uparrow}}
+\newcommand{\Down}{\ensuremath{\downarrow}}
+\newcounter{procedure}
+\newcounter{lineinproc}[procedure]
+\newenvironment{procedurebox}[1]{%
+  \par\medskip\refstepcounter{procedure}\noindent
+  \begin{minipage}{\linewidth}\small
+  \hrule height .8pt\vspace{3pt}
+  \textbf{Algorithm \theprocedure}\enspace #1\par\vspace{3pt}\hrule\vspace{3pt}
+}{\par\vspace{3pt}\hrule height .65pt\end{minipage}\par\medskip}
+\newcommand{\ProcLine}[2][0]{%
+  \par\refstepcounter{lineinproc}\begingroup
+  \leftskip=\dimexpr 1.8em+#1em\relax
+  \noindent\llap{\makebox[\leftskip][l]{\makebox[1.45em][r]{\footnotesize\thelineinproc.\ }}}
+  #2\par\endgroup}
+\begin{document}
+\title{Power Allocation Under a Detection Constraint}
+\author{Analytical example for manuscript design}
+\maketitle
+\begin{abstract}
+We characterize how a fixed false-alarm probability limits the rate of a data link sharing a power budget with a sensing receiver. All curves follow from the stated Gaussian model.
+\end{abstract}
+\section{Signal Model}
+A base station (BS) allocates a fraction $\eta$ of its power $P$ to target illumination and the remaining fraction to an orthogonal data signal, as shown in Fig.~\ref{f:link}. Each channel has fixed bandwidth. Let $\gamma_c$ denote the full-power communication signal-to-noise ratio (SNR). The rate per unit data bandwidth is
+\begin{equation}\label{e:r}
+ R(\eta)=\log_2(1+(1-\eta)\gamma_c).
+\end{equation}
+\begin{figure}[!h]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=stealth,draw=wireink,line width=.65pt,
+  every node/.style={font=\footnotesize\chartfont,text=wireink}]
+  \draw (0,0)--(.32,1.10)--(.64,0)--cycle (.14,.50)--(.50,.50) (.32,1.10)--(.32,1.40);
+  \foreach \r in {.13,.24} {
+    \draw (.32,1.36) ++(-35:\r) arc (-35:35:\r);
+    \draw (.32,1.36) ++(145:\r) arc (145:215:\r);}
+  \node at (.32,-.28) {BS, $P$};
+  \draw[wireblue,->] (.78,1.40)--(5.83,2.04) node[midway,above,sloped] {Data, $(1-\eta)P$};
+  \draw[wireblue,rounded corners=1pt] (5.95,1.79) rectangle (6.26,2.33);
+  \fill[wireblue] (6.105,1.88) circle (.021);
+  \node[right] at (6.37,2.05) {User};
+  \draw[wireteal,->] (.78,1.25)--(5.84,.23) node[midway,above,sloped] {Sensing, $\eta P$};
+  \draw[wireteal,dashed,->] (5.84,.09)--(.78,1.09) node[midway,below,sloped] {Echo statistic $Z$};
+  \draw[wireteal] (6.11,.15) circle (.18);
+  \fill[wireteal] (6.11,.15) circle (.055);
+  \node[right] at (6.37,.15) {Target};
+\end{tikzpicture}
+\caption{Power split between data transmission and sensing. The dashed path returns the echo to the BS.}\label{f:link}
+\end{figure}
+
+Assume a known positive echo amplitude and a normalized real matched-filter statistic $Z$. Let $\gamma_s$ be the squared mean shift at full sensing power. The two hypotheses are
+\begin{equation}
+ Z\mid\mathcal H_0\sim\mathcal N(0,1),\quad
+ Z\mid\mathcal H_1\sim\mathcal N(\sqrt{\eta\gamma_s},1).
+\end{equation}
+Let $Q$ denote the standard normal tail. At false-alarm probability $\alpha$, the receiver declares a detection when $Z>Q^{-1}(\alpha)$. The detection probability is
+\begin{equation}\label{e:d}
+ P_D(\eta)=Q\!\left(Q^{-1}(\alpha)-\sqrt{\eta\gamma_s}\right).
+\end{equation}
+
+\section{Rate Maximization}
+Given $0<\alpha<\beta<1$ and positive SNRs, we maximize the communication rate while meeting a detection requirement $\beta$.
+\begin{equation}
+ \underset{0\leq\eta\leq1}{\operatorname{maximize}}\quad R(\eta)
+ \quad\text{subject to}\quad P_D(\eta)\geq\beta .
+\end{equation}
+Since $Q$ decreases, \eqref{e:d} requires $\eta\gamma_s\geq c$, where
+\begin{equation}
+ c=\big[Q^{-1}(\alpha)-Q^{-1}(\beta)\big]^2 .
+\end{equation}
+The requirement is infeasible if $\gamma_s<c$. Otherwise, the rate in \eqref{e:r} decreases with $\eta$, so the smallest feasible share $\eta^\star=c/\gamma_s$ is optimal.
+\begin{procedurebox}{Rate-maximizing power split}\label{alg:p}
+\ProcLine{\textbf{Input} $\gamma_s,\gamma_c,\alpha,\beta$.}
+\ProcLine{\textbf{Initialization} Set $u=Q^{-1}(\alpha)$ and $v=Q^{-1}(\beta)$.}
+\ProcLine{\textbf{Stage I (feasibility)} Compute $c=(u-v)^2$.}
+\ProcLine[1]{\textbf{If} $\gamma_s<c$, \textbf{return} infeasible.}
+\ProcLine{\textbf{Stage II (allocation)} Set $\eta^\star=c/\gamma_s$.}
+\ProcLine{\textbf{Output} $\eta^\star$ and $R(\eta^\star)$ from \eqref{e:r}.}
+\end{procedurebox}
+
+\section{Analytical Illustration}
+We evaluate Algorithm~\ref{alg:p} on the grid in Table~\ref{t:param}. The operating points illustrate the effect of the false-alarm constraint. The equations use linear SNRs.
+\begin{table}[!h]
+\centering\footnotesize
+\caption{Illustrative Parameters}\label{t:param}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}ll@{}}
+\toprule
+Parameter & Value\\
+\midrule
+Data SNR at full power, $\gamma_c$ & 10 dB\\
+Sensing SNR at full power, $\gamma_s$ & 10 to 24 dB in 0.25 dB steps\\
+Required detection probability, $\beta$ & 0.90\\
+False-alarm probability, $\alpha$ & $10^{-2},10^{-3},10^{-4},10^{-5}$\\
+\bottomrule
+\end{tabular*}
+\end{table}
+\begin{figure}[!h]
+\centering
+\includegraphics[width=\columnwidth]{analytical.pdf}
+\caption{Maximum rate at fixed detection probability. Each curve begins at its first feasible grid point. Infeasible inputs have no rate assignment.}
+\label{f:curve}
+\end{figure}
+
+Tightening $\alpha$ from $10^{-2}$ to $10^{-5}$ shifts the feasibility threshold from 11.15 to 14.88~dB. Above this threshold, doubling the linear sensing SNR halves the share needed for sensing. The curves in Fig.~\ref{f:curve} therefore approach the data-only rate as $\gamma_s$ grows. The calculation assumes orthogonal signals and a known echo model. Unknown clutter statistics would require a separate threshold analysis.
+\end{document}
